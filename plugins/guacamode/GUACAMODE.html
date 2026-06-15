@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guacamode — Plugin Documentation</title>
+<style>
+  /* ── Reset & Base ─────────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue:    #2563eb;
+    --blue-lt: #eff6ff;
+    --blue-md: #bfdbfe;
+    --indigo:  #4f46e5;
+    --purple:  #7c3aed;
+    --green:   #059669;
+    --green-lt:#ecfdf5;
+    --amber:   #d97706;
+    --amber-lt:#fffbeb;
+    --red:     #dc2626;
+    --red-lt:  #fef2f2;
+    --gray-50: #f8fafc;
+    --gray-100:#f1f5f9;
+    --gray-200:#e2e8f0;
+    --gray-300:#cbd5e1;
+    --gray-400:#94a3b8;
+    --gray-500:#64748b;
+    --gray-600:#475569;
+    --gray-700:#334155;
+    --gray-800:#1e293b;
+    --gray-900:#0f172a;
+    --sidebar-w: 260px;
+    --header-h:  64px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--gray-800);
+    background: var(--gray-50);
+  }
+
+  /* ── Header ───────────────────────────────────────────────────────────── */
+  .site-header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--header-h);
+    background: var(--gray-900);
+    display: flex; align-items: center;
+    padding: 0 1.5rem;
+    gap: 1rem;
+    box-shadow: 0 1px 0 rgba(255,255,255,.08);
+  }
+
+  .header-logo {
+    display: flex; align-items: center; gap: .75rem;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+
+  .logo-text { color: #fff; font-size: 1.1rem; font-weight: 700; letter-spacing: -.3px; }
+  .logo-version {
+    background: rgba(255,255,255,.12); color: var(--gray-300);
+    font-size: .7rem; padding: 1px 7px; border-radius: 20px; font-weight: 500;
+  }
+
+  .header-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,.08);
+    color: var(--gray-300);
+    font-size: .75rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.1);
+  }
+
+  /* ── Sidebar ──────────────────────────────────────────────────────────── */
+  .sidebar {
+    position: fixed;
+    top: var(--header-h); bottom: 0; left: 0;
+    width: var(--sidebar-w);
+    background: var(--gray-900);
+    overflow-y: auto;
+    padding: 1.5rem 0 2rem;
+    border-right: 1px solid rgba(255,255,255,.06);
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 4px; }
+
+  .sidebar-section-title {
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    padding: 1rem 1.25rem .4rem;
+  }
+
+  .sidebar-link {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .42rem 1.25rem;
+    color: var(--gray-400);
+    text-decoration: none;
+    font-size: .85rem;
+    border-left: 2px solid transparent;
+    transition: color .15s, background .15s, border-color .15s;
+  }
+
+  .sidebar-link:hover {
+    color: #fff;
+    background: rgba(255,255,255,.05);
+  }
+
+  .sidebar-link.active {
+    color: #fff;
+    background: rgba(37,99,235,.2);
+    border-left-color: var(--blue);
+  }
+
+  .sidebar-link .icon { font-size: .9rem; width: 16px; text-align: center; opacity: .7; }
+
+  /* ── Main Content ─────────────────────────────────────────────────────── */
+  .main {
+    margin-left: var(--sidebar-w);
+    margin-top: var(--header-h);
+    padding: 3rem 3.5rem 5rem;
+    max-width: 900px;
+  }
+
+  /* ── Section ──────────────────────────────────────────────────────────── */
+  .section { margin-bottom: 4rem; scroll-margin-top: calc(var(--header-h) + 1rem); }
+
+  .section-label {
+    display: inline-flex; align-items: center; gap: .4rem;
+    font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--blue); background: var(--blue-lt);
+    padding: 3px 10px; border-radius: 20px; margin-bottom: .75rem;
+  }
+
+  .section-title {
+    font-size: 1.6rem; font-weight: 800; color: var(--gray-900);
+    letter-spacing: -.4px; margin-bottom: .5rem;
+  }
+
+  .section-subtitle {
+    color: var(--gray-500); font-size: .95rem; margin-bottom: 2rem;
+    max-width: 640px; line-height: 1.6;
+  }
+
+  h3 { font-size: 1.05rem; font-weight: 700; color: var(--gray-800); margin: 1.75rem 0 .6rem; }
+
+  p { margin-bottom: 1rem; color: var(--gray-700); }
+
+  /* ── Hero ─────────────────────────────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, var(--gray-900) 0%, #1a1f35 50%, #1a1329 100%);
+    border-radius: 20px;
+    padding: 3rem 3rem 2.5rem;
+    margin-bottom: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(37,99,235,.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -80px; left: -40px;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(124,58,237,.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: rgba(37,99,235,.25); color: #93c5fd;
+    font-size: .75rem; font-weight: 600; padding: 4px 12px;
+    border-radius: 20px; border: 1px solid rgba(37,99,235,.4);
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-title {
+    font-size: 2.4rem; font-weight: 900; color: #fff;
+    letter-spacing: -.6px; line-height: 1.15;
+    margin-bottom: .75rem;
+  }
+
+  .hero-title span { color: #60a5fa; }
+
+  .hero-desc { color: #94a3b8; font-size: 1rem; max-width: 520px; line-height: 1.65; margin-bottom: 2rem; }
+
+  .hero-badges { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+  .hero-badge {
+    display: flex; align-items: center; gap: .4rem;
+    background: rgba(255,255,255,.07); color: #cbd5e1;
+    font-size: .78rem; padding: 5px 12px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.1);
+  }
+
+  /* ── Quote / Callout ──────────────────────────────────────────────────── */
+  .callout {
+    border-left: 4px solid var(--blue);
+    background: var(--blue-lt);
+    border-radius: 0 10px 10px 0;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    color: var(--gray-700);
+    font-style: italic;
+  }
+
+  .callout.warning { border-color: var(--amber); background: var(--amber-lt); }
+  .callout.danger  { border-color: var(--red);   background: var(--red-lt);   }
+  .callout.success { border-color: var(--green);  background: var(--green-lt); }
+
+  /* ── Cards ────────────────────────────────────────────────────────────── */
+  .card {
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .feature-card {
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 1.2rem 1.25rem;
+    transition: box-shadow .2s, transform .2s;
+  }
+
+  .feature-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,.08); transform: translateY(-2px); }
+
+  .feature-card .fc-icon {
+    font-size: 1.5rem; margin-bottom: .6rem; display: block;
+  }
+
+  .feature-card h4 { font-size: .9rem; font-weight: 700; color: var(--gray-800); margin-bottom: .3rem; }
+  .feature-card p  { font-size: .82rem; color: var(--gray-500); margin: 0; line-height: 1.5; }
+
+  /* ── Protocol Cards ───────────────────────────────────────────────────── */
+  .proto-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; margin: 1.5rem 0; }
+
+  .proto-card {
+    border-radius: 14px; padding: 1.5rem;
+    border: 2px solid transparent; position: relative; overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+  }
+
+  .proto-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.1); }
+
+  .proto-card.rdp   { background: #eff6ff; border-color: #bfdbfe; }
+  .proto-card.ssh   { background: #ecfdf5; border-color: #a7f3d0; }
+  .proto-card.vnc   { background: #faf5ff; border-color: #ddd6fe; }
+  .proto-card.telnet{ background: #f8fafc; border-color: #e2e8f0; }
+
+  .proto-badge {
+    display: inline-block; font-size: .7rem; font-weight: 800;
+    letter-spacing: .06em; text-transform: uppercase;
+    padding: 2px 10px; border-radius: 20px; margin-bottom: .75rem;
+  }
+
+  .rdp   .proto-badge { background: #2563eb; color: #fff; }
+  .ssh   .proto-badge { background: #059669; color: #fff; }
+  .vnc   .proto-badge { background: #7c3aed; color: #fff; }
+  .telnet .proto-badge { background: #64748b; color: #fff; }
+
+  .proto-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: .4rem; }
+  .rdp    h4 { color: #1d4ed8; }
+  .ssh    h4 { color: #047857; }
+  .vnc    h4 { color: #6d28d9; }
+  .telnet h4 { color: #475569; }
+
+  .proto-card p   { font-size: .83rem; color: var(--gray-600); margin: 0 0 .75rem; line-height: 1.5; }
+  .proto-port {
+    font-size: .78rem; font-weight: 600;
+    display: inline-flex; align-items: center; gap: .3rem;
+    padding: 3px 9px; border-radius: 6px;
+  }
+  .rdp    .proto-port { background: #dbeafe; color: #1d4ed8; }
+  .ssh    .proto-port { background: #d1fae5; color: #047857; }
+  .vnc    .proto-port { background: #ede9fe; color: #6d28d9; }
+  .telnet .proto-port { background: #e2e8f0; color: #475569; }
+
+  /* ── Architecture Diagram ─────────────────────────────────────────────── */
+  .arch-diagram {
+    background: var(--gray-900);
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 1.5rem 0;
+    position: relative;
+  }
+
+  .arch-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; margin: .4rem 0;
+  }
+
+  .arch-box {
+    border-radius: 10px; padding: .75rem 1.2rem;
+    text-align: center; font-size: .8rem; font-weight: 600;
+    min-width: 180px;
+  }
+
+  .arch-box.browser   { background: #1e3a5f; border: 1px solid #2563eb; color: #93c5fd; }
+  .arch-box.glpi      { background: #1a2e1a; border: 1px solid #059669; color: #6ee7b7; }
+  .arch-box.guac      { background: #2d1a3e; border: 1px solid #7c3aed; color: #c4b5fd; }
+  .arch-box.target    { background: #2d1f0a; border: 1px solid #d97706; color: #fcd34d; }
+
+  .arch-box .ab-icon  { font-size: 1.5rem; display: block; margin-bottom: .3rem; }
+  .arch-box .ab-title { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; opacity: .7; display: block; }
+  .arch-box .ab-name  { font-size: .9rem; font-weight: 700; }
+
+  .arch-arrow {
+    display: flex; flex-direction: column; align-items: center; color: var(--gray-500);
+    padding: 0 .3rem;
+  }
+
+  .arch-arrow .arr-label {
+    font-size: .65rem; color: var(--gray-500); margin-bottom: .15rem; white-space: nowrap;
+  }
+
+  .arr-line {
+    width: 60px; height: 2px; background: var(--gray-600); position: relative;
+  }
+
+  .arr-line::after {
+    content: '▶'; position: absolute; right: -8px; top: -7px;
+    font-size: .6rem; color: var(--gray-500);
+  }
+
+  .arch-vline {
+    display: flex; flex-direction: column; align-items: center; padding: .2rem 0;
+  }
+
+  .arch-vline .vl-label {
+    font-size: .65rem; color: var(--gray-500); text-align: center;
+    max-width: 120px; line-height: 1.3;
+  }
+
+  .arch-vline .vl-bar {
+    width: 2px; height: 28px; background: var(--gray-600); margin: .2rem 0;
+    position: relative;
+  }
+
+  .arch-vline .vl-bar::after {
+    content: '▼'; position: absolute; bottom: -10px; left: -4px;
+    font-size: .6rem; color: var(--gray-500);
+  }
+
+  /* ── Steps ────────────────────────────────────────────────────────────── */
+  .steps { margin: 1.5rem 0; }
+
+  .step {
+    display: flex; gap: 1.25rem; margin-bottom: 1.75rem; position: relative;
+  }
+
+  .step:not(:last-child)::before {
+    content: '';
+    position: absolute; left: 19px; top: 42px;
+    width: 2px; height: calc(100% - 20px);
+    background: var(--gray-200);
+  }
+
+  .step-num {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    background: var(--blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: .9rem; position: relative; z-index: 1;
+  }
+
+  .step-body { flex: 1; padding-top: .5rem; }
+  .step-body h4 { font-size: .95rem; font-weight: 700; color: var(--gray-800); margin-bottom: .4rem; }
+  .step-body p  { font-size: .88rem; color: var(--gray-600); margin: 0; }
+
+  /* ── Code blocks ──────────────────────────────────────────────────────── */
+  pre {
+    background: var(--gray-900);
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    overflow-x: auto;
+    font-size: .82rem;
+    line-height: 1.6;
+    margin: 1rem 0;
+    border: 1px solid rgba(255,255,255,.06);
+  }
+
+  code {
+    font-family: 'SFMono-Regular', 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  }
+
+  p code, li code, td code {
+    background: var(--gray-100);
+    color: var(--indigo);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: .82em;
+    border: 1px solid var(--gray-200);
+  }
+
+  .code-label {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,.05);
+    border-radius: 8px 8px 0 0;
+    padding: .4rem 1rem;
+    margin-bottom: -8px;
+    font-size: .72rem; color: var(--gray-400);
+    border: 1px solid rgba(255,255,255,.06);
+    border-bottom: none;
+  }
+
+  .code-label + pre { border-radius: 0 0 10px 10px; margin-top: 0; }
+
+  /* ── File tree ────────────────────────────────────────────────────────── */
+  .file-tree {
+    background: var(--gray-900);
+    border-radius: 14px;
+    padding: 1.5rem 1.75rem;
+    margin: 1.5rem 0;
+    border: 1px solid rgba(255,255,255,.06);
+  }
+
+  .ft-item {
+    display: flex; align-items: flex-start; gap: .6rem;
+    padding: .28rem 0;
+    font-size: .83rem;
+    color: #e2e8f0;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    line-height: 1.4;
+  }
+
+  .ft-indent { padding-left: 1.5rem; }
+  .ft-indent2 { padding-left: 3rem; }
+
+  .ft-icon { opacity: .6; flex-shrink: 0; }
+  .ft-name { color: #93c5fd; font-weight: 600; }
+  .ft-dir  .ft-name { color: #fcd34d; }
+  .ft-desc { color: var(--gray-500); font-size: .75rem; font-style: italic; margin-left: .5rem; }
+
+  /* ── Tables ───────────────────────────────────────────────────────────── */
+  .styled-table {
+    width: 100%; border-collapse: collapse; margin: 1.25rem 0;
+    font-size: .85rem; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+
+  .styled-table thead tr { background: var(--gray-800); color: #fff; }
+  .styled-table thead th { padding: .75rem 1rem; text-align: left; font-weight: 600; font-size: .78rem; letter-spacing: .04em; }
+  .styled-table tbody tr { border-bottom: 1px solid var(--gray-100); background: #fff; transition: background .1s; }
+  .styled-table tbody tr:hover { background: var(--gray-50); }
+  .styled-table tbody td { padding: .65rem 1rem; color: var(--gray-700); vertical-align: top; }
+  .styled-table tbody td:first-child { font-family: 'SFMono-Regular', Consolas, monospace; font-size: .78rem; color: var(--indigo); font-weight: 600; }
+
+  .badge {
+    display: inline-block; font-size: .68rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 20px; letter-spacing: .03em;
+  }
+
+  .badge-blue   { background: var(--blue-md); color: #1d4ed8; }
+  .badge-green  { background: #d1fae5; color: #047857; }
+  .badge-amber  { background: #fef3c7; color: #b45309; }
+  .badge-red    { background: #fee2e2; color: #991b1b; }
+  .badge-purple { background: #ede9fe; color: #6d28d9; }
+  .badge-gray   { background: var(--gray-200); color: var(--gray-600); }
+
+  /* ── Security blocks ──────────────────────────────────────────────────── */
+  .security-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; margin: 1.5rem 0; }
+
+  .sec-card {
+    background: #fff; border: 1px solid var(--gray-200);
+    border-radius: 12px; padding: 1.25rem;
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+
+  .sec-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+
+  .sec-icon.enc   { background: #eff6ff; }
+  .sec-icon.proxy { background: #ecfdf5; }
+  .sec-icon.csrf  { background: #faf5ff; }
+  .sec-icon.sess  { background: #fffbeb; }
+
+  .sec-card h4 { font-size: .88rem; font-weight: 700; margin-bottom: .3rem; }
+  .sec-card p  { font-size: .82rem; color: var(--gray-500); margin: 0; line-height: 1.5; }
+
+  /* ── Install Steps ────────────────────────────────────────────────────── */
+  .install-steps {
+    counter-reset: istep;
+    margin: 1.5rem 0;
+  }
+
+  .istep {
+    counter-increment: istep;
+    display: flex; gap: 1rem; align-items: flex-start;
+    background: #fff; border: 1px solid var(--gray-200);
+    border-radius: 12px; padding: 1rem 1.25rem;
+    margin-bottom: .75rem;
+    transition: box-shadow .15s;
+  }
+
+  .istep:hover { box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+
+  .istep-num {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    background: var(--blue-lt); color: var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: .85rem;
+  }
+
+  .istep-body { flex: 1; }
+  .istep-body strong { display: block; font-size: .88rem; margin-bottom: .2rem; }
+  .istep-body p { font-size: .83rem; color: var(--gray-500); margin: 0; }
+
+  /* ── Permissions ──────────────────────────────────────────────────────── */
+  .perm-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: .75rem; margin: 1.5rem 0; }
+
+  .perm-card {
+    border-radius: 10px; padding: 1rem .9rem; text-align: center;
+    border: 1px solid transparent;
+  }
+
+  .perm-card .perm-icon { font-size: 1.4rem; margin-bottom: .4rem; display: block; }
+  .perm-card .perm-name { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .3rem; }
+  .perm-card .perm-desc { font-size: .72rem; line-height: 1.4; }
+
+  .perm-card.read   { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+  .perm-card.write  { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+  .perm-card.create { background: #faf5ff; border-color: #ddd6fe; color: #6d28d9; }
+  .perm-card.delete { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+  .perm-card.purge  { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+  .perm-card .perm-desc { color: inherit; opacity: .75; }
+
+  /* ── Gotchas ──────────────────────────────────────────────────────────── */
+  .gotcha {
+    background: #fff; border-left: 4px solid var(--amber);
+    border-radius: 0 12px 12px 0; padding: 1rem 1.25rem;
+    margin-bottom: .9rem; box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  }
+
+  .gotcha h4 { font-size: .88rem; font-weight: 700; color: var(--amber); margin-bottom: .3rem; }
+  .gotcha p  { font-size: .84rem; color: var(--gray-600); margin: 0; line-height: 1.55; }
+
+  /* ── Glossary ─────────────────────────────────────────────────────────── */
+  .glossary { columns: 2; gap: 1.5rem; margin: 1.5rem 0; }
+
+  .gentry {
+    break-inside: avoid; margin-bottom: .9rem;
+    background: #fff; border: 1px solid var(--gray-200);
+    border-radius: 10px; padding: .85rem 1rem;
+  }
+
+  .gentry dt { font-weight: 800; color: var(--blue); font-size: .85rem; margin-bottom: .2rem; }
+  .gentry dd { font-size: .82rem; color: var(--gray-600); line-height: 1.45; margin: 0; }
+
+  /* ── Developer section ────────────────────────────────────────────────── */
+  .dev-collapse { margin: 1rem 0; }
+
+  .dev-header {
+    background: var(--gray-900); color: #fff;
+    border-radius: 10px 10px 0 0; padding: .8rem 1.1rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    font-size: .88rem; font-weight: 600; user-select: none;
+    border: 1px solid rgba(255,255,255,.08);
+    transition: background .15s;
+  }
+
+  .dev-header:hover { background: #1e2a3d; }
+
+  .dev-header .dh-arrow { transition: transform .2s; font-size: .75rem; }
+  .dev-header.open .dh-arrow { transform: rotate(90deg); }
+
+  .dev-body {
+    background: #fff; border: 1px solid var(--gray-200);
+    border-top: none; border-radius: 0 0 10px 10px;
+    padding: 1.25rem 1.5rem; display: none;
+  }
+
+  .dev-body.open { display: block; }
+  .dev-body p, .dev-body li { font-size: .88rem; color: var(--gray-700); }
+
+  /* ── Flow diagram (how it works) ──────────────────────────────────────── */
+  .flow { margin: 1.5rem 0; }
+
+  .flow-step {
+    display: flex; align-items: stretch; gap: 1rem; margin-bottom: 0;
+  }
+
+  .flow-left {
+    display: flex; flex-direction: column; align-items: center; width: 44px; flex-shrink: 0;
+  }
+
+  .flow-circle {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: .9rem; flex-shrink: 0; z-index: 1;
+    box-shadow: 0 0 0 4px var(--blue-lt);
+  }
+
+  .flow-line {
+    width: 2px; flex: 1; background: var(--gray-200); margin: 4px auto;
+    min-height: 20px;
+  }
+
+  .flow-content {
+    flex: 1; padding: .25rem 0 1.75rem;
+  }
+
+  .flow-content h4 { font-size: .95rem; font-weight: 700; color: var(--gray-800); margin-bottom: .35rem; }
+  .flow-content p  { font-size: .85rem; color: var(--gray-600); margin: 0; }
+
+  .flow-tag {
+    display: inline-block; font-size: .7rem; font-weight: 700;
+    padding: 1px 8px; border-radius: 4px; margin-bottom: .5rem;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+
+  .flow-tag.browser  { background: #dbeafe; color: #1d4ed8; }
+  .flow-tag.server   { background: #d1fae5; color: #047857; }
+  .flow-tag.guac     { background: #ede9fe; color: #6d28d9; }
+
+  /* ── Scroll progress ──────────────────────────────────────────────────── */
+  .progress-bar {
+    position: fixed; top: var(--header-h); left: 0; right: 0;
+    height: 3px; background: var(--gray-200); z-index: 99;
+  }
+
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--blue), var(--purple));
+    transition: width .1s;
+  }
+
+  /* ── Responsive ───────────────────────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 2rem 1.5rem 4rem; }
+    .proto-grid { grid-template-columns: 1fr; }
+    .security-grid { grid-template-columns: 1fr; }
+    .perm-grid { grid-template-columns: repeat(3,1fr); }
+    .glossary { columns: 1; }
+  }
+
+  /* ── Divider ──────────────────────────────────────────────────────────── */
+  hr { border: none; border-top: 1px solid var(--gray-200); margin: 2.5rem 0; }
+</style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────────── -->
+<header class="site-header">
+  <a href="#hero" class="header-logo">
+    <div class="logo-icon">🖥️</div>
+    <span class="logo-text">Guacamode</span>
+    <span class="logo-version">v1.0.0</span>
+  </a>
+  <span class="header-badge">GLPI 11 Plugin · Apache Guacamole</span>
+</header>
+
+<!-- ── Progress bar ────────────────────────────────────────────────────────── -->
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<!-- ── Sidebar ─────────────────────────────────────────────────────────────── -->
+<nav class="sidebar">
+  <div class="sidebar-section-title">Overview</div>
+  <a href="#hero"       class="sidebar-link active"><span class="icon">🏠</span> Introduction</a>
+  <a href="#problem"    class="sidebar-link"><span class="icon">❓</span> The Problem</a>
+  <a href="#systems"    class="sidebar-link"><span class="icon">🔗</span> Two Systems</a>
+  <a href="#bigpicture" class="sidebar-link"><span class="icon">🗺️</span> Architecture</a>
+  <a href="#features"   class="sidebar-link"><span class="icon">✨</span> Features</a>
+
+  <div class="sidebar-section-title">Usage</div>
+  <a href="#protocols"  class="sidebar-link"><span class="icon">📡</span> Protocols</a>
+  <a href="#howworks"   class="sidebar-link"><span class="icon">⚙️</span> How It Works</a>
+  <a href="#config"     class="sidebar-link"><span class="icon">🔧</span> Configuration</a>
+  <a href="#install"    class="sidebar-link"><span class="icon">📦</span> Installation</a>
+  <a href="#perms"      class="sidebar-link"><span class="icon">🔐</span> Permissions</a>
+
+  <div class="sidebar-section-title">Technical</div>
+  <a href="#files"      class="sidebar-link"><span class="icon">📁</span> File Structure</a>
+  <a href="#database"   class="sidebar-link"><span class="icon">🗄️</span> Database</a>
+  <a href="#security"   class="sidebar-link"><span class="icon">🛡️</span> Security</a>
+  <a href="#devdive"    class="sidebar-link"><span class="icon">💻</span> Developer Deep-Dive</a>
+  <a href="#gotchas"    class="sidebar-link"><span class="icon">⚠️</span> Known Gotchas</a>
+  <a href="#glossary"   class="sidebar-link"><span class="icon">📖</span> Glossary</a>
+</nav>
+
+<!-- ── Main ────────────────────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- ── Hero ────────────────────────────────────────────────────────────── -->
+  <div class="hero" id="hero">
+    <div class="hero-tag">🖥️ GLPI 11 · Apache Guacamole Integration</div>
+    <h1 class="hero-title">Remote access,<br><span>right inside GLPI.</span></h1>
+    <p class="hero-desc">
+      Guacamode bridges GLPI and Apache Guacamole — letting IT teams open live RDP, SSH, VNC,
+      and Telnet sessions directly in the browser, without any additional software.
+    </p>
+    <div class="hero-badges">
+      <span class="hero-badge">🪟 RDP · Windows</span>
+      <span class="hero-badge">🐧 SSH · Linux</span>
+      <span class="hero-badge">🔁 VNC · Cross-platform</span>
+      <span class="hero-badge">📺 Telnet · Legacy</span>
+      <span class="hero-badge">🔒 AES-256 Encrypted Credentials</span>
+      <span class="hero-badge">⚡ Browser-native, no plugins</span>
+    </div>
+  </div>
+
+  <!-- ── 1. What Is It ───────────────────────────────────────────────────── -->
+  <section class="section" id="hero-what">
+    <div class="section-label">📌 What is Guacamode?</div>
+    <h2 class="section-title">Your Remote Desktop, Inside GLPI</h2>
+    <p class="section-subtitle">A plugin that turns GLPI into a full remote-access management hub — no extra software required on your machine.</p>
+
+    <div class="callout">
+      <strong>Think of it like this:</strong> You are at your desk. A server sits in a data centre 500 km away.
+      Normally you'd need PuTTY, Remote Desktop, or VNC Viewer installed on your PC. With Guacamode,
+      you open GLPI in any browser, find the connection, click <strong>Connect</strong>, and the server's
+      screen appears in the same tab.
+    </div>
+  </section>
+
+  <!-- ── 2. Problem ──────────────────────────────────────────────────────── -->
+  <section class="section" id="problem">
+    <div class="section-label">❓ The Problem It Solves</div>
+    <h2 class="section-title">The Old Way Was Slow</h2>
+    <p class="section-subtitle">Before Guacamode, a typical IT workflow looked like this:</p>
+
+    <div class="cards-grid" style="grid-template-columns:repeat(5,1fr); gap:.5rem;">
+      <div class="feature-card" style="text-align:center; padding:1rem .9rem;">
+        <span class="fc-icon">🔍</span>
+        <h4>Find device</h4>
+        <p>Look up the machine in GLPI</p>
+      </div>
+      <div class="feature-card" style="text-align:center; padding:1rem .9rem; background:#fef2f2; border-color:#fecaca;">
+        <span class="fc-icon">🖥️</span>
+        <h4>Open app</h4>
+        <p>Launch RDP / PuTTY / VNC</p>
+      </div>
+      <div class="feature-card" style="text-align:center; padding:1rem .9rem; background:#fef2f2; border-color:#fecaca;">
+        <span class="fc-icon">⌨️</span>
+        <h4>Type details</h4>
+        <p>Enter IP, user, password manually</p>
+      </div>
+      <div class="feature-card" style="text-align:center; padding:1rem .9rem; background:#fef2f2; border-color:#fecaca;">
+        <span class="fc-icon">🔌</span>
+        <h4>Connect</h4>
+        <p>Hope nothing was mistyped</p>
+      </div>
+      <div class="feature-card" style="text-align:center; padding:1rem .9rem;">
+        <span class="fc-icon">📝</span>
+        <h4>Back to GLPI</h4>
+        <p>Document what was done</p>
+      </div>
+    </div>
+
+    <div class="callout success" style="margin-top:1.5rem;">
+      <strong>Guacamode eliminates steps 2–4.</strong> Connection details are stored once.
+      The technician clicks one button. The session opens inside GLPI — no tab-switching, no mistyped IPs.
+    </div>
+  </section>
+
+  <!-- ── 3. Two Systems ──────────────────────────────────────────────────── -->
+  <section class="section" id="systems">
+    <div class="section-label">🔗 Two Systems</div>
+    <h2 class="section-title">GLPI + Apache Guacamole</h2>
+    <p class="section-subtitle">Guacamode is the glue between two separate open-source tools.</p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.5rem 0;">
+      <div class="card" style="border-top:4px solid var(--blue);">
+        <div style="font-size:2rem; margin-bottom:.75rem;">📋</div>
+        <h3 style="margin:0 0 .5rem; color:var(--blue);">GLPI</h3>
+        <p style="font-size:.85rem; margin:0; color:var(--gray-600);">
+          <em>Gestionnaire Libre de Parc Informatique</em> — an open-source IT asset management
+          and helpdesk platform. Tracks hardware, software, users, and tickets. Guacamode lives
+          inside GLPI as a plugin, adding a new menu section and storing connection data in GLPI's database.
+        </p>
+      </div>
+      <div class="card" style="border-top:4px solid var(--purple);">
+        <div style="font-size:2rem; margin-bottom:.75rem;">🐊</div>
+        <h3 style="margin:0 0 .5rem; color:var(--purple);">Apache Guacamole</h3>
+        <p style="font-size:.85rem; margin:0; color:var(--gray-600);">
+          A <strong>clientless remote desktop gateway</strong>. "Clientless" means the user needs
+          nothing installed — only a browser. It sits on a server and translates browser
+          WebSocket connections into actual RDP, SSH, VNC, or Telnet sessions.
+        </p>
+      </div>
+    </div>
+
+    <div class="arch-diagram">
+      <div style="text-align:center; color:var(--gray-400); font-size:.75rem; margin-bottom:1.25rem; text-transform:uppercase; letter-spacing:.08em;">Simple Connection Flow</div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:0; flex-wrap:wrap;">
+        <div class="arch-box browser">
+          <span class="ab-icon">🌐</span>
+          <span class="ab-title">Your Machine</span>
+          <span class="ab-name">Browser</span>
+        </div>
+        <div class="arch-arrow">
+          <div class="arr-label">HTTPS / WebSocket</div>
+          <div class="arr-line"></div>
+        </div>
+        <div class="arch-box guac">
+          <span class="ab-icon">🐊</span>
+          <span class="ab-title">Gateway</span>
+          <span class="ab-name">Guacamole</span>
+        </div>
+        <div class="arch-arrow">
+          <div class="arr-label">RDP / SSH / VNC</div>
+          <div class="arr-line"></div>
+        </div>
+        <div class="arch-box target">
+          <span class="ab-icon">🖥️</span>
+          <span class="ab-title">Destination</span>
+          <span class="ab-name">Target Machine</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 4. Architecture ─────────────────────────────────────────────────── -->
+  <section class="section" id="bigpicture">
+    <div class="section-label">🗺️ Architecture</div>
+    <h2 class="section-title">The Full Picture</h2>
+    <p class="section-subtitle">How all the pieces connect when you open a remote session.</p>
+
+    <div class="arch-diagram">
+      <div style="text-align:center; color:var(--gray-400); font-size:.75rem; margin-bottom:1.5rem; text-transform:uppercase; letter-spacing:.08em;">Full System Architecture</div>
+
+      <div style="display:flex; flex-direction:column; align-items:center; gap:0;">
+
+        <!-- Browser row -->
+        <div style="width:100%; max-width:520px;">
+          <div class="arch-box browser" style="min-width:100%; text-align:center; padding:1rem 1.5rem;">
+            <span class="ab-icon">🌐</span>
+            <span class="ab-title">User's Browser</span>
+            <div style="display:flex; gap:1rem; justify-content:center; margin-top:.5rem;">
+              <div style="background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1); border-radius:8px; padding:.4rem .75rem; font-size:.72rem; color:#93c5fd;">
+                🗒️ GLPI UI · Tools &gt; Remote Access
+              </div>
+              <div style="background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1); border-radius:8px; padding:.4rem .75rem; font-size:.72rem; color:#93c5fd;">
+                📺 Guacamole Canvas Viewer
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arrow down -->
+        <div style="display:flex; flex-direction:column; align-items:center; padding:.3rem 0;">
+          <div style="width:2px; height:20px; background:var(--gray-600);"></div>
+          <div style="font-size:.65rem; color:var(--gray-500); background:var(--gray-800); padding:2px 8px; border-radius:4px; border:1px solid var(--gray-700);">JS fetch (background)</div>
+          <div style="width:2px; height:20px; background:var(--gray-600); position:relative;">
+            <div style="position:absolute; bottom:-8px; left:-4px; color:var(--gray-500); font-size:.6rem;">▼</div>
+          </div>
+        </div>
+
+        <!-- GLPI PHP row -->
+        <div style="width:100%; max-width:520px;">
+          <div class="arch-box glpi" style="min-width:100%; text-align:center; padding:1rem 1.5rem;">
+            <span class="ab-icon">📋</span>
+            <span class="ab-title">GLPI Server (PHP)</span>
+            <div style="font-size:.72rem; color:#6ee7b7; margin-top:.4rem; line-height:1.6;">
+              ajax/get_token.php<br>
+              1. Read connection from DB &nbsp;·&nbsp; 2. Auth with Guacamole API &nbsp;·&nbsp; 3. Register connection &nbsp;·&nbsp; 4. Return token
+            </div>
+          </div>
+        </div>
+
+        <!-- Arrow down -->
+        <div style="display:flex; flex-direction:column; align-items:center; padding:.3rem 0;">
+          <div style="width:2px; height:20px; background:var(--gray-600);"></div>
+          <div style="font-size:.65rem; color:var(--gray-500); background:var(--gray-800); padding:2px 8px; border-radius:4px; border:1px solid var(--gray-700);">WebSocket</div>
+          <div style="width:2px; height:20px; background:var(--gray-600); position:relative;">
+            <div style="position:absolute; bottom:-8px; left:-4px; color:var(--gray-500); font-size:.6rem;">▼</div>
+          </div>
+        </div>
+
+        <!-- Guacamole row -->
+        <div style="width:100%; max-width:520px;">
+          <div class="arch-box guac" style="min-width:100%; text-align:center; padding:1rem 1.5rem;">
+            <span class="ab-icon">🐊</span>
+            <span class="ab-title">Apache Guacamole (172.16.195.100:8080)</span>
+            <div style="font-size:.72rem; color:#c4b5fd; margin-top:.4rem; line-height:1.6;">
+              Receives WebSocket · Translates to RDP / SSH / VNC / Telnet · Streams pixels back
+            </div>
+          </div>
+        </div>
+
+        <!-- Arrow down -->
+        <div style="display:flex; flex-direction:column; align-items:center; padding:.3rem 0;">
+          <div style="width:2px; height:20px; background:var(--gray-600);"></div>
+          <div style="font-size:.65rem; color:var(--gray-500); background:var(--gray-800); padding:2px 8px; border-radius:4px; border:1px solid var(--gray-700);">RDP / SSH / VNC / Telnet</div>
+          <div style="width:2px; height:20px; background:var(--gray-600); position:relative;">
+            <div style="position:absolute; bottom:-8px; left:-4px; color:var(--gray-500); font-size:.6rem;">▼</div>
+          </div>
+        </div>
+
+        <!-- Target -->
+        <div style="width:100%; max-width:520px;">
+          <div class="arch-box target" style="min-width:100%; text-align:center; padding:1rem 1.5rem;">
+            <span class="ab-icon">🖥️</span>
+            <span class="ab-title">Target Machine / Server</span>
+            <div style="font-size:.72rem; color:#fcd34d; margin-top:.4rem;">Windows Server · Linux · Network Device · Legacy System</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 5. Features ─────────────────────────────────────────────────────── -->
+  <section class="section" id="features">
+    <div class="section-label">✨ Features</div>
+    <h2 class="section-title">Everything You Get</h2>
+    <p class="section-subtitle">A complete remote access solution built into your existing GLPI installation.</p>
+
+    <div class="cards-grid">
+      <div class="feature-card">
+        <span class="fc-icon">📝</span>
+        <h4>Connection Records</h4>
+        <p>Store name, protocol, IP, credentials, and all protocol settings in one place.</p>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">🔌</span>
+        <h4>In-Browser Session</h4>
+        <p>Live remote desktop renders in the GLPI "Screen" tab — no new app needed.</p>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">⬜</span>
+        <h4>Fullscreen Mode</h4>
+        <p>Pop out to a dedicated full-browser-height view for extended sessions.</p>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">📋</span>
+        <h4>Clipboard Sync</h4>
+        <p>Copy on your machine, paste into the remote session — and vice versa.</p>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">🖱️</span>
+        <h4>Full Input</h4>
+        <p>Mouse, keyboard, and touch input forwarded faithfully to the remote machine.</p>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">📐</span>
+        <h4>Auto-Resize</h4>
+        <p>The remote display scales automatically to fit whatever size the viewer is.</p>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">📡</span>
+        <h4>4 Protocols</h4>
+        <p>RDP, SSH, VNC, and Telnet — one unified interface for all connection types.</p>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">🔒</span>
+        <h4>Encrypted Creds</h4>
+        <p>Passwords stored AES-256 encrypted, bound to your GLPI installation key.</p>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">👤</span>
+        <h4>GLPI Permissions</h4>
+        <p>Uses GLPI's native profile rights — fine-grained control over who can do what.</p>
+      </div>
+      <div class="feature-card">
+        <span class="fc-icon">⚙️</span>
+        <h4>Config Page</h4>
+        <p>One place to set the Guacamole server URL and admin credentials.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ── 6. Protocols ────────────────────────────────────────────────────── -->
+  <section class="section" id="protocols">
+    <div class="section-label">📡 Protocols</div>
+    <h2 class="section-title">Supported Connection Types</h2>
+    <p class="section-subtitle">Pick the right protocol for every machine.</p>
+
+    <div class="proto-grid">
+      <div class="proto-card rdp">
+        <div class="proto-badge">RDP</div>
+        <h4>🪟 Remote Desktop Protocol</h4>
+        <p>Microsoft's protocol for full graphical desktop access to <strong>Windows</strong> machines. Supports domain auth, TLS security, colour depth, and custom resolution.</p>
+        <span class="proto-port">🔌 Default port: 3389</span>
+      </div>
+      <div class="proto-card ssh">
+        <div class="proto-badge">SSH</div>
+        <h4>🐧 Secure Shell</h4>
+        <p>Encrypted terminal access for <strong>Linux/Unix</strong> servers. Supports password authentication or private key (PEM) — rendered as a browser terminal.</p>
+        <span class="proto-port">🔌 Default port: 22</span>
+      </div>
+      <div class="proto-card vnc">
+        <div class="proto-badge">VNC</div>
+        <h4>🔁 Virtual Network Computing</h4>
+        <p>Cross-platform graphical protocol. Similar to RDP but not Windows-specific — works on Linux, macOS, and others. Good for non-Windows graphical systems.</p>
+        <span class="proto-port">🔌 Default port: 5900</span>
+      </div>
+      <div class="proto-card telnet">
+        <div class="proto-badge">Telnet</div>
+        <h4>📺 Telnet</h4>
+        <p>An older, <em>unencrypted</em> text protocol. Rarely used today but included for legacy network hardware, serial consoles, and old systems that don't support SSH.</p>
+        <span class="proto-port">🔌 Default port: 23</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 7. How It Works ─────────────────────────────────────────────────── -->
+  <section class="section" id="howworks">
+    <div class="section-label">⚙️ How It Works</div>
+    <h2 class="section-title">Step-by-Step: A Live Session</h2>
+    <p class="section-subtitle">Everything that happens from clicking Connect to the screen appearing — explained simply.</p>
+
+    <div class="flow">
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-circle">1</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-tag browser">Browser</div>
+          <h4>You click Connect</h4>
+          <p>JavaScript sends a silent background request to GLPI's PHP — no page reload. The viewer area shows "Connecting…"</p>
+          <pre style="margin-top:.6rem;">GET /plugins/guacamode/ajax/get_token.php?connection_id=42</pre>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-circle">2</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-tag server">GLPI Server</div>
+          <h4>GLPI authenticates with Guacamole</h4>
+          <p>The PHP script reads your connection record from the database, then logs in to Guacamole's REST API using the admin credentials stored in the plugin settings.</p>
+          <pre style="margin-top:.6rem;">POST /api/tokens
+Body: username=guacadmin&amp;password=***
+← { "authToken": "abc123…", "dataSource": "postgresql" }</pre>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-circle">3</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-tag server">GLPI Server</div>
+          <h4>Connection registered in Guacamole</h4>
+          <p><strong>First time:</strong> GLPI pushes the target machine's details (host, port, credentials) to Guacamole's API. Guacamole creates an entry and returns an ID. GLPI saves it for reuse.<br>
+          <strong>Next time:</strong> GLPI reuses the stored ID and sends an update with the latest settings.</p>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-circle">4</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-tag server">GLPI Server → Browser</div>
+          <h4>Token returned to browser</h4>
+          <p>PHP responds with a small JSON packet — just enough for the browser to connect to Guacamole directly. The admin password is never included.</p>
+          <pre style="margin-top:.6rem;">{
+  "auth_token":    "abc123xyz…",
+  "connection_id": "7",
+  "datasource":    "postgresql"
+}</pre>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-circle">5</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-tag browser">Browser</div>
+          <h4>Guacamole JS client loaded</h4>
+          <p>The browser dynamically loads <code>guacamole-common-js/all.min.js</code> from the Guacamole server. This is the official client library that handles rendering, mouse/keyboard, and WebSocket.</p>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-circle">6</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-tag guac">Guacamole</div>
+          <h4>WebSocket tunnel opens</h4>
+          <p>The JS client opens a WebSocket directly to Guacamole, passing the auth token and connection ID.</p>
+          <pre style="margin-top:.6rem;">wss://172.16.195.100:8080/guacamole/websocket-tunnel
+  ?token=abc123xyz…
+  &amp;GUAC_DATA_SOURCE=postgresql
+  &amp;GUAC_ID=7
+  &amp;GUAC_TYPE=c</pre>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-circle">7</div>
+          <div class="flow-line"></div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-tag guac">Guacamole → Target</div>
+          <h4>Guacamole connects to the target machine</h4>
+          <p>The Guacamole server opens a real RDP / SSH / VNC / Telnet session to the target machine and starts streaming the screen as compressed pixel data back through the WebSocket.</p>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-circle" style="background:var(--green); box-shadow:0 0 0 4px var(--green-lt);">✓</div>
+        </div>
+        <div class="flow-content">
+          <div class="flow-tag browser">Browser</div>
+          <h4>Screen appears — you're connected!</h4>
+          <p>The Guacamole JS library paints the incoming pixels onto a <code>&lt;canvas&gt;</code> inside GLPI. Your mouse and keyboard inputs travel back through the WebSocket in real time. The entire round-trip happens in milliseconds.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ── 11. Configuration ───────────────────────────────────────────────── -->
+  <section class="section" id="config">
+    <div class="section-label">🔧 Configuration</div>
+    <h2 class="section-title">Settings Reference</h2>
+    <p class="section-subtitle">Everything you can configure — the plugin settings and each connection field explained.</p>
+
+    <h3>Plugin Settings <span style="font-size:.75rem; font-weight:400; color:var(--gray-400);">Setup → Plugins → Guacamode</span></h3>
+
+    <table class="styled-table">
+      <thead><tr><th>Setting</th><th>What to enter</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>guacamole_url</td>
+          <td>Base URL of your Guacamole server. Example: <code>http://172.16.195.100:8080/guacamole</code>. <strong>No trailing slash.</strong></td>
+        </tr>
+        <tr>
+          <td>guacamole_username</td>
+          <td>Guacamole admin account username. Default: <code>guacadmin</code></td>
+        </tr>
+        <tr>
+          <td>guacamole_password</td>
+          <td>Admin password. Leave blank when editing other fields if you don't want to change it — the stored value is preserved.</td>
+        </tr>
+        <tr>
+          <td>guacamole_datasource</td>
+          <td>Database backend: <code>postgresql</code> or <code>mysql</code>. Auto-detected from Guacamole's login response; this is just a fallback.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Connection Record Fields</h3>
+
+    <table class="styled-table">
+      <thead><tr><th>Field</th><th>Protocol</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>name</td><td><span class="badge badge-gray">All</span></td><td>Required. Friendly label, e.g. "Web Server 01".</td></tr>
+        <tr><td>protocol</td><td><span class="badge badge-gray">All</span></td><td>RDP / SSH / VNC / Telnet. Changing this shows/hides relevant fields automatically.</td></tr>
+        <tr><td>hostname</td><td><span class="badge badge-gray">All</span></td><td>Required. IP address or DNS hostname of the target machine.</td></tr>
+        <tr><td>port</td><td><span class="badge badge-gray">All</span></td><td>Leave blank to use the protocol default (RDP=3389, SSH=22, VNC=5900, Telnet=23).</td></tr>
+        <tr><td>username / password</td><td><span class="badge badge-gray">All</span></td><td>Credentials for the remote machine. Password is never sent to the browser.</td></tr>
+        <tr><td>domain</td><td><span class="badge badge-blue">RDP</span></td><td>Windows Active Directory domain name, if required.</td></tr>
+        <tr><td>security</td><td><span class="badge badge-blue">RDP</span></td><td><code>any</code> works in most environments. Use <code>nla</code> for strict Windows networks.</td></tr>
+        <tr><td>ignore_cert</td><td><span class="badge badge-blue">RDP</span></td><td>Default: Yes. Only set to No if the target has a valid, trusted TLS certificate.</td></tr>
+        <tr><td>color_depth</td><td><span class="badge badge-blue">RDP</span> <span class="badge badge-purple">VNC</span></td><td>8 / 16 / 24 / 32 bit. Higher quality = more bandwidth. 16-bit is a good default.</td></tr>
+        <tr><td>width / height</td><td><span class="badge badge-blue">RDP</span></td><td>Leave blank for auto-sizing. Set fixed values if the remote needs a specific resolution.</td></tr>
+        <tr><td>private_key</td><td><span class="badge badge-green">SSH</span></td><td>Paste entire PEM private key here for key-based authentication (optional).</td></tr>
+        <tr><td>passphrase</td><td><span class="badge badge-green">SSH</span></td><td>Passphrase protecting the private key, if any.</td></tr>
+        <tr><td>comment</td><td><span class="badge badge-gray">All</span></td><td>Free-text notes. Stored in GLPI only — not sent to Guacamole.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── 12. Installation ────────────────────────────────────────────────── -->
+  <section class="section" id="install">
+    <div class="section-label">📦 Installation</div>
+    <h2 class="section-title">Install & Uninstall</h2>
+    <p class="section-subtitle">Up and running in four steps.</p>
+
+    <h3>Install</h3>
+    <div class="install-steps">
+      <div class="istep">
+        <div class="istep-num">1</div>
+        <div class="istep-body">
+          <strong>Copy the folder</strong>
+          <p>Drop the <code>guacamode/</code> folder into <code>&lt;glpi-root&gt;/plugins/</code>.</p>
+        </div>
+      </div>
+      <div class="istep">
+        <div class="istep-num">2</div>
+        <div class="istep-body">
+          <strong>Open GLPI Plugins page</strong>
+          <p>Navigate to <strong>Setup → Plugins</strong> in GLPI.</p>
+        </div>
+      </div>
+      <div class="istep">
+        <div class="istep-num">3</div>
+        <div class="istep-body">
+          <strong>Install then Enable</strong>
+          <p>Find <strong>Guacamode</strong> in the list. Click <strong>Install</strong>, then click <strong>Enable</strong>. The database table and permissions are created automatically.</p>
+        </div>
+      </div>
+      <div class="istep">
+        <div class="istep-num">4</div>
+        <div class="istep-body">
+          <strong>Enter Guacamole settings</strong>
+          <p>A <strong>Guacamode</strong> link appears in the Plugins admin area. Click it and fill in the Guacamole server URL, admin username, and admin password.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Uninstall</h3>
+    <div class="callout warning">
+      <strong>⚠️ Warning:</strong> Uninstalling drops the <code>glpi_plugin_guacamode_connections</code> table — <strong>all connection records are permanently deleted</strong>. Export or note down any important connections before uninstalling.
+    </div>
+    <div class="install-steps" style="margin-top:1rem;">
+      <div class="istep">
+        <div class="istep-num">1</div>
+        <div class="istep-body">
+          <strong>Disable the plugin</strong>
+          <p>Go to <strong>Setup → Plugins</strong>, click <strong>Disable</strong> next to Guacamode.</p>
+        </div>
+      </div>
+      <div class="istep">
+        <div class="istep-num">2</div>
+        <div class="istep-body">
+          <strong>Uninstall</strong>
+          <p>Click <strong>Uninstall</strong>. The table, permissions, and config values are removed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 13. Permissions ────────────────────────────────────────────────── -->
+  <section class="section" id="perms">
+    <div class="section-label">🔐 Permissions</div>
+    <h2 class="section-title">Access Control</h2>
+    <p class="section-subtitle">Guacamode uses GLPI's standard profile rights — go to <strong>Administration → Profiles → [profile] → Guacamode</strong> to configure.</p>
+
+    <div class="perm-grid">
+      <div class="perm-card read">
+        <span class="perm-icon">👁️</span>
+        <div class="perm-name">Read</div>
+        <div class="perm-desc">View connections &amp; open remote sessions</div>
+      </div>
+      <div class="perm-card write">
+        <span class="perm-icon">✏️</span>
+        <div class="perm-name">Write</div>
+        <div class="perm-desc">Edit existing connection records</div>
+      </div>
+      <div class="perm-card create">
+        <span class="perm-icon">➕</span>
+        <div class="perm-name">Create</div>
+        <div class="perm-desc">Add new connection records</div>
+      </div>
+      <div class="perm-card delete">
+        <span class="perm-icon">🗑️</span>
+        <div class="perm-name">Delete</div>
+        <div class="perm-desc">Soft-delete connections (restorable)</div>
+      </div>
+      <div class="perm-card purge">
+        <span class="perm-icon">💥</span>
+        <div class="perm-name">Purge</div>
+        <div class="perm-desc">Permanently delete connections</div>
+      </div>
+    </div>
+
+    <p style="font-size:.85rem; color:var(--gray-500);">
+      Users with the GLPI <code>config UPDATE</code> right are automatically granted all Guacamode rights during plugin installation.
+    </p>
+  </section>
+
+  <hr>
+
+  <!-- ── 8. Files ────────────────────────────────────────────────────────── -->
+  <section class="section" id="files">
+    <div class="section-label">📁 File Structure</div>
+    <h2 class="section-title">What Each File Does</h2>
+    <p class="section-subtitle">The complete plugin folder explained, file by file.</p>
+
+    <div class="file-tree">
+      <div class="ft-item ft-dir">
+        <span class="ft-icon">📁</span>
+        <span class="ft-name">plugins/guacamode/</span>
+      </div>
+      <div class="ft-item ft-indent">
+        <span class="ft-icon">📄</span>
+        <span class="ft-name">setup.php</span>
+        <span class="ft-desc">Plugin bootstrap — GLPI loads this on every page request</span>
+      </div>
+      <div class="ft-item ft-indent">
+        <span class="ft-icon">📄</span>
+        <span class="ft-name">hook.php</span>
+        <span class="ft-desc">Install / uninstall handlers — creates &amp; drops the DB table</span>
+      </div>
+      <div class="ft-item ft-indent" style="margin-top:.5rem;">
+        <span class="ft-icon">📁</span>
+        <span class="ft-name" style="color:#fcd34d;">src/</span>
+      </div>
+      <div class="ft-item ft-indent2">
+        <span class="ft-icon">⭐</span>
+        <span class="ft-name">Connection.php</span>
+        <span class="ft-desc">The heart — DB record, form UI, screen tab, Guacamole API payload</span>
+      </div>
+      <div class="ft-item ft-indent2">
+        <span class="ft-icon">📄</span>
+        <span class="ft-name">Config.php</span>
+        <span class="ft-desc">Plugin settings (Guacamole URL, admin credentials)</span>
+      </div>
+      <div class="ft-item ft-indent2">
+        <span class="ft-icon">📄</span>
+        <span class="ft-name">RemoteAccess.php</span>
+        <span class="ft-desc">Menu helper — registers Tools &gt; Remote Access</span>
+      </div>
+      <div class="ft-item ft-indent" style="margin-top:.5rem;">
+        <span class="ft-icon">📁</span>
+        <span class="ft-name" style="color:#fcd34d;">front/</span>
+      </div>
+      <div class="ft-item ft-indent2">
+        <span class="ft-icon">📄</span>
+        <span class="ft-name">remoteaccess.php</span>
+        <span class="ft-desc">Connections list / search results page</span>
+      </div>
+      <div class="ft-item ft-indent2">
+        <span class="ft-icon">📄</span>
+        <span class="ft-name">remoteaccess.form.php</span>
+        <span class="ft-desc">Add / edit / delete form handler</span>
+      </div>
+      <div class="ft-item ft-indent2">
+        <span class="ft-icon">📄</span>
+        <span class="ft-name">connect.php</span>
+        <span class="ft-desc">Standalone fullscreen viewer — opens in a new browser tab</span>
+      </div>
+      <div class="ft-item ft-indent2">
+        <span class="ft-icon">📄</span>
+        <span class="ft-name">config.php</span>
+        <span class="ft-desc">Plugin configuration page</span>
+      </div>
+      <div class="ft-item ft-indent" style="margin-top:.5rem;">
+        <span class="ft-icon">📁</span>
+        <span class="ft-name" style="color:#fcd34d;">ajax/</span>
+      </div>
+      <div class="ft-item ft-indent2">
+        <span class="ft-icon">🌉</span>
+        <span class="ft-name">get_token.php</span>
+        <span class="ft-desc">The bridge — authenticates with Guacamole, registers connection, returns token</span>
+      </div>
+      <div class="ft-item ft-indent" style="margin-top:.5rem;">
+        <span class="ft-icon">📁</span>
+        <span class="ft-name" style="color:#fcd34d;">public/</span>
+      </div>
+      <div class="ft-item ft-indent2">
+        <span class="ft-icon">🎨</span>
+        <span class="ft-name">guacamode.css</span>
+        <span class="ft-desc">Plugin styles — viewer, toolbar, standalone page</span>
+      </div>
+      <div class="ft-item ft-indent2">
+        <span class="ft-icon">⚡</span>
+        <span class="ft-name">guacamode.js</span>
+        <span class="ft-desc">Small helper — show/hide protocol-specific form fields</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 9. Database ────────────────────────────────────────────────────── -->
+  <section class="section" id="database">
+    <div class="section-label">🗄️ Database</div>
+    <h2 class="section-title">Database Schema</h2>
+    <p class="section-subtitle">One table is added to the GLPI database: <code>glpi_plugin_guacamode_connections</code></p>
+
+    <table class="styled-table">
+      <thead><tr><th>Column</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td><span class="badge badge-gray">INT</span></td><td>Auto-incremented primary key</td></tr>
+        <tr><td>name</td><td><span class="badge badge-gray">VARCHAR(255)</span></td><td>Friendly name for the connection</td></tr>
+        <tr><td>protocol</td><td><span class="badge badge-gray">VARCHAR(20)</span></td><td><code>rdp</code>, <code>ssh</code>, <code>vnc</code>, or <code>telnet</code></td></tr>
+        <tr><td>hostname</td><td><span class="badge badge-gray">VARCHAR(255)</span></td><td>IP address or hostname of target machine</td></tr>
+        <tr><td>port</td><td><span class="badge badge-gray">INT</span></td><td>Port number. NULL = use protocol default</td></tr>
+        <tr><td>username</td><td><span class="badge badge-gray">VARCHAR(255)</span></td><td>Login username for the remote machine</td></tr>
+        <tr><td>password</td><td><span class="badge badge-red">VARCHAR(255)</span></td><td>AES-256 encrypted password — never stored plain text</td></tr>
+        <tr><td>domain</td><td><span class="badge badge-blue">RDP only</span></td><td>Windows Active Directory domain</td></tr>
+        <tr><td>security</td><td><span class="badge badge-blue">RDP only</span></td><td>Security mode: <code>any</code>, <code>nla</code>, <code>rdp</code>, <code>tls</code></td></tr>
+        <tr><td>ignore_cert</td><td><span class="badge badge-blue">RDP only</span></td><td>Skip TLS certificate validation (1=yes, 0=no)</td></tr>
+        <tr><td>color_depth</td><td><span class="badge badge-gray">INT</span></td><td>Colour depth: 8, 16, 24, or 32 bit</td></tr>
+        <tr><td>width / height</td><td><span class="badge badge-gray">INT</span></td><td>Fixed screen size in pixels. NULL = auto</td></tr>
+        <tr><td>private_key</td><td><span class="badge badge-green">SSH only</span></td><td>PEM private key for SSH key authentication</td></tr>
+        <tr><td>passphrase</td><td><span class="badge badge-green">SSH only</span></td><td>AES-256 encrypted key passphrase</td></tr>
+        <tr><td>guac_connection_id</td><td><span class="badge badge-purple">Internal</span></td><td>Connection identifier assigned by Guacamole — stored for reuse</td></tr>
+        <tr><td>is_deleted</td><td><span class="badge badge-gray">TINYINT</span></td><td>GLPI soft-delete flag</td></tr>
+        <tr><td>entities_id</td><td><span class="badge badge-gray">INT</span></td><td>GLPI entity this connection belongs to</td></tr>
+        <tr><td>date_creation / date_mod</td><td><span class="badge badge-gray">TIMESTAMP</span></td><td>Auto-managed creation and modification timestamps</td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:.85rem; color:var(--gray-500);">
+      Plugin configuration values (URL, credentials) are stored in GLPI's standard <code>glpi_configs</code> table under namespace <code>plugin:Guacamode</code> — not in a separate table.
+    </p>
+  </section>
+
+  <!-- ── 10. Security ───────────────────────────────────────────────────── -->
+  <section class="section" id="security">
+    <div class="section-label">🛡️ Security</div>
+    <h2 class="section-title">How Credentials Are Protected</h2>
+    <p class="section-subtitle">Security was a core design concern — here's exactly what protections are in place.</p>
+
+    <div class="security-grid">
+      <div class="sec-card">
+        <div class="sec-icon enc">🔐</div>
+        <div>
+          <h4>AES-256 Encrypted Storage</h4>
+          <p>Passwords and SSH passphrases are encrypted using GLPI's <code>GLPIKey</code> (AES-256-CBC) before saving. The encryption key is bound to your specific GLPI installation — values can't be decrypted on any other server.</p>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-icon proxy">🔄</div>
+        <div>
+          <h4>Server-Side Proxy Pattern</h4>
+          <p>The Guacamole admin password is never sent to the browser. GLPI authenticates server-side and returns only a short-lived session token. Users can't see or extract the Guacamole admin credentials.</p>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-icon csrf">🛡️</div>
+        <div>
+          <h4>CSRF Protection</h4>
+          <p>All form submissions include GLPI's <code>_glpi_csrf_token</code>. This prevents cross-site request forgery — an attacker can't trick your browser into submitting malicious requests.</p>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-icon sess">✅</div>
+        <div>
+          <h4>Session-Gated API</h4>
+          <p>The <code>ajax/get_token.php</code> endpoint verifies that the requestor is logged into GLPI and has the <code>READ</code> right on <code>plugin_guacamode_connection</code> before doing anything.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ── 14. Dev Deep-Dive ──────────────────────────────────────────────── -->
+  <section class="section" id="devdive">
+    <div class="section-label">💻 Developer</div>
+    <h2 class="section-title">Technical Deep-Dive</h2>
+    <p class="section-subtitle">For developers who want to understand the internals or extend the plugin.</p>
+
+    <div class="dev-collapse">
+      <div class="dev-header" onclick="toggleDev(this)">
+        <span>🏗️ GLPI 11 Plugin Architecture (PSR-4)</span>
+        <span class="dh-arrow">▶</span>
+      </div>
+      <div class="dev-body">
+        <p>Guacamode follows GLPI 11's modern PSR-4 namespace convention:</p>
+        <ul style="margin:.5rem 0 .75rem 1.25rem;">
+          <li>Namespace: <code>GlpiPlugin\Guacamode\ClassName</code></li>
+          <li>Source files: <code>plugins/guacamode/src/ClassName.php</code></li>
+        </ul>
+        <p>No legacy <code>inc/</code> directory. No <code>class.*.php</code> naming. This is the correct standard for GLPI 11.</p>
+      </div>
+    </div>
+
+    <div class="dev-collapse">
+      <div class="dev-header" onclick="toggleDev(this)">
+        <span>🗃️ Connection extends CommonDBTM</span>
+        <span class="dh-arrow">▶</span>
+      </div>
+      <div class="dev-body">
+        <p><code>Connection</code> extends <code>CommonDBTM</code> — GLPI's base class for any DB-backed object. This provides for free:</p>
+        <ul style="margin:.5rem 0 .75rem 1.25rem; line-height:1.9;">
+          <li>Full CRUD via <code>add()</code>, <code>update()</code>, <code>delete()</code></li>
+          <li>Standard form header/footer (<code>showFormHeader()</code>, <code>showFormButtons()</code>)</li>
+          <li>Soft-delete via <code>is_deleted</code> column</li>
+          <li>Entity filtering and <code>is_recursive</code> support</li>
+          <li>Search engine via <code>rawSearchOptions()</code></li>
+          <li>The full GLPI tab system via <code>defineTabs()</code> / <code>getTabNameForItem()</code> / <code>displayTabContentForItem()</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="dev-collapse">
+      <div class="dev-header" onclick="toggleDev(this)">
+        <span>📑 The Tab System (Connection + Screen)</span>
+        <span class="dh-arrow">▶</span>
+      </div>
+      <div class="dev-body">
+        <p>The two-tab layout is driven by GLPI's native <code>Ajax::createTabs()</code>:</p>
+        <div class="code-label">Tab system methods</div>
+        <pre>defineTabs()               ← declare which tabs exist
+getTabNameForItem()        ← return the tab label HTML
+displayTabContentForItem() ← render the tab content (loaded via AJAX)</pre>
+        <p>The "Screen" tab only appears for saved records (<code>id &gt; 0</code>) — not on the creation form. <code>getIcon()</code> returns <code>'ti ti-plug'</code> which GLPI 11 uses to add the icon to the primary "Remote Connection" tab automatically.</p>
+      </div>
+    </div>
+
+    <div class="dev-collapse">
+      <div class="dev-header" onclick="toggleDev(this)">
+        <span>⚡ Inline AJAX-safe JavaScript</span>
+        <span class="dh-arrow">▶</span>
+      </div>
+      <div class="dev-body">
+        <p>GLPI loads tab content via jQuery's <code>.html()</code>, which <em>does</em> execute <code>&lt;script&gt;</code> tags. The entire Guacamole viewer JavaScript lives inline inside <code>showScreenTab()</code> as a self-contained IIFE — no external JS file needed for the viewer logic.</p>
+        <div class="code-label">Pattern used</div>
+        <pre>(function () {
+  'use strict';
+  // All viewer JS here — variables are private to this scope
+  var gmClient = null;
+  // ...
+}());</pre>
+      </div>
+    </div>
+
+    <div class="dev-collapse">
+      <div class="dev-header" onclick="toggleDev(this)">
+        <span>🔑 Password Encryption / Decryption</span>
+        <span class="dh-arrow">▶</span>
+      </div>
+      <div class="dev-body">
+        <div class="code-label">PHP</div>
+        <pre>// Encrypt before saving to DB
+$input['password'] = (new GLPIKey())->encrypt($plaintext);
+
+// Decrypt when needed (e.g. building Guacamole payload)
+$plain = (new GLPIKey())->decrypt($this->fields['password']);</pre>
+        <p><code>GLPIKey</code> uses the server's <code>glpicrypt.key</code> file. Encrypted values are cryptographically bound to that GLPI installation — exporting the database row to another server does not expose the password.</p>
+      </div>
+    </div>
+
+    <div class="dev-collapse">
+      <div class="dev-header" onclick="toggleDev(this)">
+        <span>🔢 MySQL Strict Mode Fix</span>
+        <span class="dh-arrow">▶</span>
+      </div>
+      <div class="dev-body">
+        <p>MySQL strict mode rejects an empty string <code>''</code> being inserted into an <code>INT</code> column. GLPI's HTML forms submit empty string for blank number inputs. A <code>sanitizeIntegerFields()</code> helper converts <code>''</code> to <code>null</code> for <code>port</code>, <code>width</code>, <code>height</code>, and <code>color_depth</code> before any database write.</p>
+      </div>
+    </div>
+
+    <div class="dev-collapse">
+      <div class="dev-header" onclick="toggleDev(this)">
+        <span>🔌 WebSocket URL Transform</span>
+        <span class="dh-arrow">▶</span>
+      </div>
+      <div class="dev-body">
+        <p>Guacamole's WebSocket tunnel lives at the same host as the HTTP API but uses <code>ws://</code> / <code>wss://</code> instead of <code>http://</code> / <code>https://</code>. The transform is a simple regex applied once, server-side:</p>
+        <div class="code-label">PHP</div>
+        <pre>$ws_url = preg_replace('/^http(s?):\/\//', 'ws$1://', $guacamole_url);</pre>
+      </div>
+    </div>
+
+    <div class="dev-collapse">
+      <div class="dev-header" onclick="toggleDev(this)">
+        <span>🗃️ guac_connection_id — First-Time vs. Reuse</span>
+        <span class="dh-arrow">▶</span>
+      </div>
+      <div class="dev-body">
+        <p>On first connect, Guacamode registers the connection with Guacamole's API and stores the returned <code>identifier</code> in the <code>guac_connection_id</code> column. On every subsequent connect it reuses that ID and sends a PUT update with the latest settings (in case you changed hostname/credentials in GLPI). This avoids duplicates in Guacamole's connection list.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 15. Gotchas ────────────────────────────────────────────────────── -->
+  <section class="section" id="gotchas">
+    <div class="section-label">⚠️ Known Gotchas</div>
+    <h2 class="section-title">Behaviours to Know About</h2>
+    <p class="section-subtitle">Things that sometimes surprise people — and why they work the way they do.</p>
+
+    <div class="gotcha">
+      <h4>⚠️ Browser must reach Guacamole directly</h4>
+      <p>The WebSocket for the live session travels from <strong>your browser</strong> directly to the <strong>Guacamole server</strong>. GLPI does not proxy this traffic. If Guacamole is on a private network unreachable from your browser, the token fetch will succeed but the screen will never appear.</p>
+    </div>
+
+    <div class="gotcha">
+      <h4>⚠️ Password field is always blank on edit</h4>
+      <p>When you open an existing connection to edit it, the password field shows empty. This is intentional — passwords are stored encrypted and never sent to the browser. Leave it blank to keep the existing password; type a new value only if you want to change it.</p>
+    </div>
+
+    <div class="gotcha">
+      <h4>⚠️ SSH terminal colour scheme is forced</h4>
+      <p>By default, Guacamole's SSH terminal can render with a transparent background (which appears black). Guacamode forces <code>color-scheme: gray-black</code> and <code>font-size: 12</code> on all SSH connections to guarantee a readable terminal in every environment.</p>
+    </div>
+
+    <div class="gotcha">
+      <h4>⚠️ guac_connection_id persists across credential changes</h4>
+      <p>Changing the username/password on a connection in GLPI does not change the <code>guac_connection_id</code>. Instead, Guacamode sends a PUT update to Guacamole with the new credentials at the next connect. The Guacamole ID is stable; only the parameters are updated.</p>
+    </div>
+
+    <div class="gotcha">
+      <h4>⚠️ Connection names stay in sync</h4>
+      <p>Every connect triggers a settings push to Guacamole. So if you rename a connection in GLPI, the name in Guacamole's admin panel updates on the next connect — not immediately.</p>
+    </div>
+  </section>
+
+  <!-- ── 16. Glossary ───────────────────────────────────────────────────── -->
+  <section class="section" id="glossary">
+    <div class="section-label">📖 Glossary</div>
+    <h2 class="section-title">Terms Explained</h2>
+    <p class="section-subtitle">Plain-English definitions for every technical term used in this document.</p>
+
+    <dl class="glossary">
+      <div class="gentry"><dt>GLPI</dt><dd>The IT asset management platform this plugin runs inside.</dd></div>
+      <div class="gentry"><dt>Guacamole</dt><dd>The remote desktop gateway server that does the actual connecting to remote machines.</dd></div>
+      <div class="gentry"><dt>RDP</dt><dd>Remote Desktop Protocol — Microsoft's protocol for graphical remote access to Windows computers.</dd></div>
+      <div class="gentry"><dt>SSH</dt><dd>Secure Shell — an encrypted protocol for terminal (text-based) access, mainly used with Linux/Unix servers.</dd></div>
+      <div class="gentry"><dt>VNC</dt><dd>Virtual Network Computing — a cross-platform graphical remote desktop protocol.</dd></div>
+      <div class="gentry"><dt>Telnet</dt><dd>An old, unencrypted text protocol. Mostly used for legacy network hardware and old systems.</dd></div>
+      <div class="gentry"><dt>WebSocket</dt><dd>A persistent two-way connection between a browser and a server. Used here to stream the remote desktop in real time.</dd></div>
+      <div class="gentry"><dt>REST API</dt><dd>A standard way for applications to communicate over HTTP. Guacamole exposes one; Guacamode uses it to register connections and get tokens.</dd></div>
+      <div class="gentry"><dt>Auth Token</dt><dd>A temporary credential issued by Guacamole after a successful login. Valid for one session only.</dd></div>
+      <div class="gentry"><dt>Plugin</dt><dd>An add-on that extends GLPI's functionality without changing GLPI's own code.</dd></div>
+      <div class="gentry"><dt>PSR-4</dt><dd>A PHP coding standard that maps class names to file paths. Used by GLPI 11 plugins.</dd></div>
+      <div class="gentry"><dt>CSRF Token</dt><dd>A security value embedded in forms that prevents other websites from submitting requests on your behalf.</dd></div>
+      <div class="gentry"><dt>AES-256</dt><dd>A strong encryption algorithm used to protect stored passwords. Industry-standard since 2001.</dd></div>
+      <div class="gentry"><dt>CommonDBTM</dt><dd>GLPI's base PHP class for any object that has its own database table and needs CRUD operations.</dd></div>
+      <div class="gentry"><dt>Entity</dt><dd>A GLPI organisational unit (company, site, department) used to partition data between groups.</dd></div>
+      <div class="gentry"><dt>Profile Right</dt><dd>A GLPI permission setting attached to a user profile, controlling what that profile can see and do.</dd></div>
+      <div class="gentry"><dt>IIFE</dt><dd>Immediately Invoked Function Expression — a JavaScript pattern where a function runs as soon as it is defined, keeping its variables private.</dd></div>
+      <div class="gentry"><dt>PEM</dt><dd>Privacy Enhanced Mail — a text format for storing cryptographic keys (used for SSH private keys).</dd></div>
+      <div class="gentry"><dt>Clientless</dt><dd>No software installation required on the user's machine — only a browser is needed.</dd></div>
+      <div class="gentry"><dt>Soft-delete</dt><dd>Marking a record as deleted without physically removing it from the database — it can be restored later.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ── Footer ──────────────────────────────────────────────────────────── -->
+  <div style="text-align:center; padding:2rem 0 1rem; color:var(--gray-400); font-size:.8rem; border-top:1px solid var(--gray-200);">
+    Guacamode v1.0.0 · GLPI 11 Plugin · Apache Guacamole Integration<br>
+    <span style="font-size:.75rem; color:var(--gray-300);">Built for 172.16.195.171/glpiLAB — Guacamole at 172.16.195.100:8080</span>
+  </div>
+
+</main>
+
+<script>
+  // ── Scroll progress bar ──────────────────────────────────────────────────
+  window.addEventListener('scroll', function () {
+    var docH  = document.documentElement.scrollHeight - window.innerHeight;
+    var pct   = docH > 0 ? (window.scrollY / docH) * 100 : 0;
+    document.getElementById('progress').style.width = pct + '%';
+  });
+
+  // ── Active sidebar link ──────────────────────────────────────────────────
+  var sections = document.querySelectorAll('.section, #hero');
+  var navLinks = document.querySelectorAll('.sidebar-link');
+
+  var sectionMap = {
+    'hero':       0,
+    'hero-what':  0,
+    'problem':    1,
+    'systems':    2,
+    'bigpicture': 3,
+    'features':   4,
+    'protocols':  5,
+    'howworks':   6,
+    'config':     7,
+    'install':    8,
+    'perms':      9,
+    'files':      10,
+    'database':   11,
+    'security':   12,
+    'devdive':    13,
+    'gotchas':    14,
+    'glossary':   15,
+  };
+
+  window.addEventListener('scroll', function () {
+    var scrollY = window.scrollY + 120;
+    var current = 0;
+    sections.forEach(function (s) {
+      if (s.offsetTop <= scrollY) {
+        var idx = sectionMap[s.id];
+        if (idx !== undefined) current = idx;
+      }
+    });
+    navLinks.forEach(function (l, i) { l.classList.toggle('active', i === current); });
+  });
+
+  // ── Developer accordion ──────────────────────────────────────────────────
+  function toggleDev(header) {
+    var body = header.nextElementSibling;
+    var open = body.classList.toggle('open');
+    header.classList.toggle('open', open);
+  }
+
+  // ── Smooth nav clicks ────────────────────────────────────────────────────
+  document.querySelectorAll('.sidebar-link').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      var href = link.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        var target = document.querySelector(href);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>

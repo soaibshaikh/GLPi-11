@@ -1,0 +1,6 @@
+/files/
+/config/config_db.php
+/vendor/
+/marketplace/
+/node_modules/
+.env
