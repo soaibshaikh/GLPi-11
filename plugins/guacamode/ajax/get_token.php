@@ -57,7 +57,18 @@ $auth_token = $token_data['authToken'];
 $datasource = $token_data['dataSource'] ?? $cfg['datasource'];
 
 // ─── Step 2: Ensure connection exists in Guacamole ───────────────────────────
-$payload      = $connection->getGuacamoleConnectionPayload();
+$payload  = $connection->getGuacamoleConnectionPayload();
+$protocol = $connection->fields['protocol'] ?? '';
+
+// Always apply current viewer dimensions so sessions open at full available size
+$client_w  = (int) ($_GET['width']  ?? 0);
+$client_h  = (int) ($_GET['height'] ?? 0);
+if ($client_w > 100 && $client_h > 100
+    && in_array($protocol, ['rdp', 'vnc', 'ssh', 'telnet'], true)
+) {
+    $payload['parameters']['width']  = (string) $client_w;
+    $payload['parameters']['height'] = (string) $client_h;
+}
 $guac_conn_id = $connection->fields['guac_connection_id'] ?? '';
 
 if (empty($guac_conn_id)) {

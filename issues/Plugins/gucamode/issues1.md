@@ -1,3 +1,4 @@
+15 june 2026
 1.after disconnect from the remote access, the screen of the remote desktop is stil visible and one more thing when we try to enter for the hard refresh the screen is at same state not changes we have to move the muse for the screen refresh.
 2.when we connect to the remote server or else desktop it opens in small window and this window is not adjustable or we can say not in poper window as provided screen from the glpi window, so we want this to optimized and id it is possible we can provide some specific standard screen size in the form it self so glpi provide that screen sizes.
 3.one more thing when we are same page of the screen we connect and disconnect and again we click on connect then screen get connected show and we type for any key its get type for the two time like i type key y its get type two times yy.

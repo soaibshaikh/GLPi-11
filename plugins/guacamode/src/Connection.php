@@ -97,6 +97,7 @@ class Connection extends CommonDBTM
 
     public function prepareInputForAdd($input)
     {
+        $input['resolution'] = 'auto';
         if (!empty($input['password'])) {
             $input['password'] = (new GLPIKey())->encrypt($input['password']);
         }
@@ -105,6 +106,7 @@ class Connection extends CommonDBTM
 
     public function prepareInputForUpdate($input)
     {
+        $input['resolution'] = 'auto';
         if (empty($input['password'])) {
             // blank = keep existing stored value
             unset($input['password']);
@@ -167,7 +169,19 @@ class Connection extends CommonDBTM
         echo Html::input('domain', ['value' => $this->fields['domain'] ?? '', 'class' => 'form-control', 'autocomplete' => 'off']);
         echo "</td><td colspan='2'></td></tr>";
 
-        // Row 5: Comment
+        echo "<input type='hidden' name='resolution' value='auto'>";
+
+        // Row 5: Font Size (SSH / Telnet only)
+        echo "<tr class='tab_bg_1'>";
+        echo "<td>" . __('Font Size', 'guacamode') . "</td><td>";
+        Dropdown::showFromArray('font_size', self::getFontSizes(), [
+            'value' => $this->fields['font_size'] ?? 14,
+        ]);
+        echo "</td><td colspan='2'><span class='text-muted small'>";
+        echo __('Terminal font size in points (SSH / Telnet only).', 'guacamode');
+        echo "</span></td></tr>";
+
+        // Row 6: Comment
         echo "<tr class='tab_bg_1'>";
         echo "<td class='top'>" . __('Comments') . "</td><td colspan='3'>";
         echo "<textarea name='comment' class='form-control' rows='3'>";
@@ -265,8 +279,14 @@ class Connection extends CommonDBTM
             var GUAC_URL      = <?= $js_guac ?>;
             var WS_URL        = <?= $js_ws ?>;
 
-            var gmClient    = null;
-            var gmConnected = false;
+            // Bug 5: sessionStorage key tracks whether an active session should auto-reconnect
+            var SESSION_KEY = 'gm_reconnect_' + CONNECTION_ID;
+
+            var gmClient        = null;
+            var gmConnected     = false;
+            var gmKeyboard      = null;  // Bug 3: track keyboard ref to prevent handler leak
+            var gmPasteHandler  = null;  // Bug 3: track paste handler ref for removal
+            var gmResizeHandler = null;  // Bug 3: track resize handler ref for removal
 
             var statusEl      = document.getElementById('gm-status');
             var connectBtn    = document.getElementById('gm-connect-btn');
@@ -292,12 +312,36 @@ class Connection extends CommonDBTM
                 if (disconnectBtn) disconnectBtn.classList.add('d-none');
             }
 
+            // Bug 1: remove the stale canvas so a blank screen is shown after disconnect
+            function clearDisplay() {
+                if (displayEl) displayEl.innerHTML = '';
+            }
+
+            // Bug 3: null out stale keyboard/paste/resize listeners before each new session
+            function cleanupListeners() {
+                if (gmKeyboard) {
+                    gmKeyboard.onkeydown = null;
+                    gmKeyboard.onkeyup   = null;
+                    gmKeyboard = null;
+                }
+                if (gmPasteHandler) {
+                    document.removeEventListener('paste', gmPasteHandler);
+                    gmPasteHandler = null;
+                }
+                if (gmResizeHandler) {
+                    window.removeEventListener('resize', gmResizeHandler);
+                    gmResizeHandler = null;
+                }
+            }
+
             function startConnect() {
                 if (gmClient) {
                     gmClient.disconnect();
                     gmClient = null;
                     gmConnected = false;
-                    setTimeout(doConnect, 800);
+                    cleanupListeners();
+                    clearDisplay();
+                    setTimeout(doConnect, 400);
                     return;
                 }
                 doConnect();
@@ -310,7 +354,13 @@ class Connection extends CommonDBTM
                 if (connectBtn) connectBtn.classList.add('d-none');
                 setStatus('Connecting…', 'warning', 'loader-2');
 
-                fetch(AJAX_URL + '?connection_id=' + CONNECTION_ID, {
+                // Bug 2: send viewer dimensions so get_token.php can set the remote resolution
+                var w = viewer ? viewer.clientWidth  : 0;
+                var h = viewer ? viewer.clientHeight : 0;
+                var url = AJAX_URL + '?connection_id=' + CONNECTION_ID;
+                if (w > 100 && h > 100) url += '&width=' + w + '&height=' + h;
+
+                fetch(url, {
                     credentials: 'same-origin',
                     headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 })
@@ -345,6 +395,9 @@ class Connection extends CommonDBTM
             }
 
             function startGuac(authToken, guacId, datasource) {
+                cleanupListeners(); // Bug 3: clear stale handlers before building new session
+                clearDisplay();     // Bug 1: remove old canvas before attaching new one
+
                 var params = [
                     'token='            + encodeURIComponent(authToken),
                     'GUAC_DATA_SOURCE=' + encodeURIComponent(datasource || 'postgresql'),
@@ -357,7 +410,6 @@ class Connection extends CommonDBTM
                 var display = gmClient.getDisplay();
 
                 if (displayEl) {
-                    displayEl.innerHTML = '';
                     displayEl.appendChild(display.getElement());
                 }
 
@@ -366,22 +418,27 @@ class Connection extends CommonDBTM
                         + (status.message ? ' | ' + status.message : ''));
                     gmConnected = false;
                     gmClient = null;
+                    cleanupListeners();
+                    clearDisplay(); // Bug 1: clear canvas on error too
                 };
 
                 var wasOpen = false;
                 tunnel.onstatechange = function (state) {
-                    if (state === 1) {
+                    if (state === 1) { // OPEN
                         wasOpen = true;
                         gmConnected = true;
                         setStatus('Connected', 'success', 'plug-connected');
                         if (connectBtn)    connectBtn.classList.add('d-none');
                         if (disconnectBtn) disconnectBtn.classList.remove('d-none');
+                        sessionStorage.setItem(SESSION_KEY, '1'); // Bug 5: remember active session
                         resizeDisplay();
-                    } else if (state === 2) {
+                    } else if (state === 2) { // CLOSED
                         if (!wasOpen) {
                             showError('Tunnel closed before opening — try Connect again.');
                         } else {
                             setStatus('Disconnected', 'secondary', 'plug-x');
+                            clearDisplay(); // Bug 1: clear stale canvas on remote disconnect
+                            if (placeholder) placeholder.style.display = '';
                         }
                         wasOpen = false;
                         gmConnected = false;
@@ -399,22 +456,58 @@ class Connection extends CommonDBTM
                     if (gmClient && gmConnected) gmClient.sendMouseState(e.state, true);
                 });
 
-                // Keyboard
-                var keyboard = new Guacamole.Keyboard(document);
-                keyboard.onkeydown = function (k) { if (gmClient && gmConnected) gmClient.sendKeyEvent(1, k); };
-                keyboard.onkeyup   = function (k) { if (gmClient && gmConnected) gmClient.sendKeyEvent(0, k); };
+                // Bug 3: store keyboard ref so it can be nulled on reconnect
+                // Bug 4: skip key events when a GLPI input/textarea/select has focus
+                gmKeyboard = new Guacamole.Keyboard(document);
+                gmKeyboard.onkeydown = function (k) {
+                    if (!gmClient || !gmConnected) return;
+                    var el = document.activeElement;
+                    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ||
+                               el.tagName === 'SELECT' || el.isContentEditable)) return;
+                    gmClient.sendKeyEvent(1, k);
+                };
+                gmKeyboard.onkeyup = function (k) {
+                    if (!gmClient || !gmConnected) return;
+                    var el = document.activeElement;
+                    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ||
+                               el.tagName === 'SELECT' || el.isContentEditable)) return;
+                    gmClient.sendKeyEvent(0, k);
+                };
 
-                // Resize
+                // Resize — store ref so it can be removed on reconnect (Bug 3)
+                // We compare display size vs viewer size instead of tracking "last sent":
+                // if they don't match, sendSize is retried. This handles the case where
+                // the first sendSize fires before the Guacamole client is fully connected
+                // (the client silently drops it), so the next trigger (display.onresize
+                // or setTimeout) will send again and actually take effect.
+                var lastWindowW = 0, lastWindowH = 0;
                 function resizeDisplay() {
                     if (!viewer) return;
-                    var dw = display.getWidth(), dh = display.getHeight();
-                    if (!dw || !dh) return;
                     var w = viewer.clientWidth, h = viewer.clientHeight;
-                    if (w > 0 && h > 0) display.scale(Math.min(w / dw, h / dh));
+                    if (!w || !h) return;
+
+                    var dw = display.getWidth(), dh = display.getHeight();
+
+                    // Retry sendSize whenever remote canvas doesn't match viewer, or on window resize.
+                    if (gmClient && gmConnected) {
+                        var windowChanged = (w !== lastWindowW || h !== lastWindowH);
+                        var displayMismatch = (Math.abs(dw - w) > 5 || Math.abs(dh - h) > 5 || dw === 0);
+                        if (windowChanged || displayMismatch) {
+                            lastWindowW = w; lastWindowH = h;
+                            gmClient.sendSize(w, h);
+                        }
+                    }
+
+                    if (dw > 0 && dh > 0) {
+                        display.scale(Math.min(w / dw, h / dh));
+                    }
                 }
                 display.onresize = function () { resizeDisplay(); };
-                window.addEventListener('resize', resizeDisplay);
-                setTimeout(resizeDisplay, 500);
+                gmResizeHandler = resizeDisplay;
+                window.addEventListener('resize', gmResizeHandler);
+                setTimeout(resizeDisplay, 300);
+                setTimeout(resizeDisplay, 1000);
+                setTimeout(resizeDisplay, 2500);
 
                 // Clipboard remote → local
                 gmClient.onclipboard = function (stream, mimetype) {
@@ -424,8 +517,8 @@ class Connection extends CommonDBTM
                     reader.onend  = function () { navigator.clipboard && navigator.clipboard.writeText(buf); };
                 };
 
-                // Clipboard local → remote
-                document.addEventListener('paste', function (e) {
+                // Clipboard local → remote — Bug 3: store ref so it can be removed on reconnect
+                gmPasteHandler = function (e) {
                     if (!gmClient || !gmConnected) return;
                     var text = (e.clipboardData || window.clipboardData).getData('text');
                     if (!text) return;
@@ -433,18 +526,29 @@ class Connection extends CommonDBTM
                     var writer = new Guacamole.StringWriter(stream);
                     writer.sendText(text);
                     writer.sendEnd();
-                });
+                };
+                document.addEventListener('paste', gmPasteHandler);
             }
 
-            if (connectBtn)    connectBtn.addEventListener('click', startConnect);
+            if (connectBtn) connectBtn.addEventListener('click', startConnect);
+
+            // Bug 1: clear canvas on manual disconnect; Bug 5: remove reconnect intent
             if (disconnectBtn) disconnectBtn.addEventListener('click', function () {
+                sessionStorage.removeItem(SESSION_KEY); // Bug 5: cancel auto-reconnect
                 if (gmClient) { gmClient.disconnect(); gmClient = null; }
                 gmConnected = false;
+                cleanupListeners(); // Bug 3: clean up keyboard/paste/resize listeners
+                clearDisplay();     // Bug 1: remove stale canvas
                 if (placeholder) placeholder.style.display = '';
                 if (connectBtn)    connectBtn.classList.remove('d-none');
                 if (disconnectBtn) disconnectBtn.classList.add('d-none');
                 setStatus('Disconnected', 'secondary', 'plug-x');
             });
+
+            // Bug 5: auto-reconnect if the page was refreshed mid-session
+            if (sessionStorage.getItem(SESSION_KEY)) {
+                setTimeout(startConnect, 400);
+            }
 
         }());
         </script>
@@ -500,13 +604,16 @@ class Connection extends CommonDBTM
             $params['ignore-cert']   = 'true';
             $params['resize-method'] = 'display-update';
             $params['security']      = 'any';
+            $params['enable-audio']  = 'true';
             $domain = $this->fields['domain'] ?? '';
             if ($domain !== '') $params['domain'] = $domain;
         }
 
-        if ($protocol === 'ssh') {
+        if (in_array($protocol, ['ssh', 'telnet'], true)) {
             $params['color-scheme'] = 'gray-black';
-            $params['font-size']    = '14';
+            $font_size = (int) ($this->fields['font_size'] ?? 14);
+            if ($font_size < 8 || $font_size > 72) $font_size = 14;
+            $params['font-size'] = (string) $font_size;
         }
 
         return [
@@ -530,6 +637,33 @@ class Connection extends CommonDBTM
             'rdp'    => 'RDP (Remote Desktop)',
             'vnc'    => 'VNC',
             'telnet' => 'Telnet',
+        ];
+    }
+
+    public static function getResolutions(): array
+    {
+        return [
+            'auto'      => __('Auto (fit viewer)', 'guacamode'),
+            '1280x720'  => '1280×720 (HD)',
+            '1366x768'  => '1366×768 (HD+)',
+            '1600x900'  => '1600×900',
+            '1920x1080' => '1920×1080 (Full HD)',
+            '2560x1440' => '2560×1440 (QHD)',
+        ];
+    }
+
+    public static function getFontSizes(): array
+    {
+        return [
+            10 => '10 pt',
+            11 => '11 pt',
+            12 => '12 pt',
+            13 => '13 pt',
+            14 => '14 pt (' . __('default', 'guacamode') . ')',
+            16 => '16 pt',
+            18 => '18 pt',
+            20 => '20 pt',
+            24 => '24 pt',
         ];
     }
 

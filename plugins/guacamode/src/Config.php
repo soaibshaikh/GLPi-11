@@ -1,5 +1,5 @@
 <?php
-
+// Altnix - Files Replicated
 namespace GlpiPlugin\Guacamode;
 
 use CommonDBTM;

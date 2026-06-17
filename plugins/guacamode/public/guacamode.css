@@ -30,10 +30,7 @@
 #gm-display {
     position: absolute;
     inset: 0;
-    overflow: auto;
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
+    overflow: hidden;
 }
 
 #gm-display canvas {
@@ -82,7 +79,7 @@
 #guacamode-display-wrapper {
     flex: 1;
     min-height: 0;
-    overflow: auto;
+    overflow: hidden;
     background: #111;
     display: flex;
     align-items: center;
